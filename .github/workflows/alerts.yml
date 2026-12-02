@@ -2,7 +2,7 @@ name: XAUUSD 15m Sweep Alerts
 
 on:
   schedule:
-    - cron: "2,17,32,47 * * * *"
+    - cron: "2,17,32,47 * * * *" 
   workflow_dispatch:
 
 jobs:
@@ -22,3 +22,4 @@ jobs:
           TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python signal_bot.py
+
