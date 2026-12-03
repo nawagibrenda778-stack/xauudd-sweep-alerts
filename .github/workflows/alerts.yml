@@ -2,12 +2,18 @@ name: XAUUSD 15m Sweep Alerts
 
 on:
   schedule:
-    - cron: "2,17,32,47 * * * *" 
+    - cron: "2,17,32,47 * * * *" # Runs at 2, 17, 32, and 47 minutes past the hour
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Send a test ntfy notification"
+        type: boolean
+        default: false
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,5 +27,5 @@ jobs:
         env:
           TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_ALERT: ${{ inputs.test_alert }}
         run: python signal_bot.py
-
