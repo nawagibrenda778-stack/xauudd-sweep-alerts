@@ -87,6 +87,15 @@ def main() -> None:
     topic = os.environ["NTFY_TOPIC"].strip()
 
     candles = fetch_candles(api_key)
+        if os.getenv("TEST_ALERT", "").lower() == "true":
+        test_body = (
+            f"Test alert for {SYMBOL} ({INTERVAL})\n"
+            f"Latest candle: {candles[-1]['datetime']} | Close: {candles[-1]['close']:.2f}"
+        )
+        send_ntfy(topic, "XAU/USD Test Notification", test_body)
+        print("Sent test alert:", test_body)
+        return
+
     if len(candles) < LOOKBACK + 3:
         print("Not enough candles returned.")
         return
