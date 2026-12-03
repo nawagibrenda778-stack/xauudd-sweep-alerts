@@ -70,6 +70,31 @@ def bear_sweep(c: list[dict]) -> bool:
     )
 
 
+def build_trade_levels(direction: str, candle: dict, rr_ratio: float) -> dict[str, float] | None:
+    entry = candle["close"]
+    if direction == "BUY":
+        stop_loss = candle["low"]
+        risk = entry - stop_loss
+        if risk <= 0:
+            return None
+        take_profit = entry + (risk * rr_ratio)
+    elif direction == "SELL":
+        stop_loss = candle["high"]
+        risk = stop_loss - entry
+        if risk <= 0:
+            return None
+        take_profit = entry - (risk * rr_ratio)
+    else:
+        return None
+
+    return {
+        "entry": entry,
+        "stop_loss": stop_loss,
+        "take_profit": take_profit,
+        "risk": risk,
+    }
+
+
 def send_ntfy(topic: str, title: str, message: str) -> None:
     url = f"{NTFY_SERVER}/{urllib.parse.quote(topic)}"
     req = urllib.request.Request(
@@ -106,25 +131,39 @@ def main() -> None:
 
     latest = candles[-1]
     if bull_sweep(candles):
+        levels = build_trade_levels("BUY", latest, RR_RATIO)
+        if levels is None:
+            print("BUY sweep detected, but invalid risk distance for trade levels.")
+            return
         send_ntfy(
             topic=topic,
-            title=f"{SYMBOL} {INTERVAL} Bullish Sweep",
+            title=f"BUY {SYMBOL} ({INTERVAL}) - Bullish Sweep",
             message=(
-                f"Time: {latest['datetime']} | Close: {latest['close']:.2f} | "
-                f"Low: {latest['low']:.2f} | High: {latest['high']:.2f}"
+                f"Signal: BUY {SYMBOL}\n"
+                f"Time: {latest['datetime']}\n"
+                f"BUY Entry: {levels['entry']:.2f}\n"
+                f"SL: {levels['stop_loss']:.2f} (Risk: {levels['risk']:.2f})\n"
+                f"TP ({RR_RATIO:.1f}R): {levels['take_profit']:.2f}"
             ),
         )
-        print("Sent bullish sweep alert.")
+        print("Sent BUY sweep alert with trade levels.")
     elif bear_sweep(candles):
+        levels = build_trade_levels("SELL", latest, RR_RATIO)
+        if levels is None:
+            print("SELL sweep detected, but invalid risk distance for trade levels.")
+            return
         send_ntfy(
             topic=topic,
-            title=f"{SYMBOL} {INTERVAL} Bearish Sweep",
+            title=f"SELL {SYMBOL} ({INTERVAL}) - Bearish Sweep",
             message=(
-                f"Time: {latest['datetime']} | Close: {latest['close']:.2f} | "
-                f"Low: {latest['low']:.2f} | High: {latest['high']:.2f}"
+                f"Signal: SELL {SYMBOL}\n"
+                f"Time: {latest['datetime']}\n"
+                f"SELL Entry: {levels['entry']:.2f}\n"
+                f"SL: {levels['stop_loss']:.2f} (Risk: {levels['risk']:.2f})\n"
+                f"TP ({RR_RATIO:.1f}R): {levels['take_profit']:.2f}"
             ),
         )
-        print("Sent bearish sweep alert.")
+        print("Sent SELL sweep alert with trade levels.")
     else:
         print(
             f"Latest candle: {latest['datetime']} | Close: {latest['close']:.2f} | "
