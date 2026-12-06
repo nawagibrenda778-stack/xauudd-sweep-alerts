@@ -1,4 +1,4 @@
-name: XAUUSD 10m Institutional Chapter & Signal Alerts
+name: XAUUSD & Multi-Asset Intraday Alerts
 
 on:
   schedule:
@@ -6,8 +6,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  scan:
+  run-bot:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,25 +19,20 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Restore bot state cache
-        uses: actions/cache@v4
-        with:
-          path: bot_state.json
-          key: bot-state-${{ github.run_id }}
-          restore-keys: |
-            bot-state-
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests numpy
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install requests
 
-      - name: Run 10-minute Institutional Signal Engine
+      - name: Run signal bot
         env:
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          SYMBOL: "XAU/USD"
+          WEEKDAY_SYMBOLS: "EUR/USD,GBP/USD,XAU/USD"
+          WEEKEND_SYMBOLS: "BTC/USD"
           ACCOUNT_BALANCE: "100.0"
-          BASE_RISK_PCT: "2.0"
-          DAILY_DD_LIMIT_PCT: "5.0"
+          BASE_RISK_PCT: "1.0"
+          DAILY_DD_LIMIT_PCT: "3.0"
+          MAX_DAILY_TRADES: "5"
         run: python signal_bot.py
