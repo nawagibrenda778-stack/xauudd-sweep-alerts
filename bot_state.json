@@ -1,11 +1,12 @@
 {
   "date": "2026-12-06",
-  "daily_trades": 1,
+  "daily_trades": 2,
   "daily_dd_pct": 0.0,
   "streak": [],
   "last_alerts": {
     "BTC/USD_ZONE_RESISTANCE": 1796587813,
-    "BTC/USD_BUY": 1796560816
+    "BTC/USD_BUY": 1796560816,
+    "BTC/USD_SELL": 1796597413
   },
   "active_trades": [
     {
@@ -15,6 +16,16 @@
       "sl": 44629.79342857143,
       "tp1": 47515.83485714285,
       "tp2": 48323.92645714285,
+      "r1": 1.5,
+      "r2": 2.2
+    },
+    {
+      "symbol": "BTC/USD",
+      "side": "SELL",
+      "entry": 45827.12,
+      "sl": 46635.22957142857,
+      "tp1": 44614.95564285715,
+      "tp2": 44049.27894285715,
       "r1": 1.5,
       "r2": 2.2
     }
