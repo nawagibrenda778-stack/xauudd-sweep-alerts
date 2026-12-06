@@ -22,6 +22,26 @@ WEEKEND_SYMBOLS = [
 STATE_FILE = "bot_state.json"
 COOLDOWN_SECONDS = 3600  # 60 min cooldown per symbol/direction
 
+# Clean-setup & spread-aware guardrails (adjust spread values to match your standard account)
+DEFAULT_SPREAD_PTS = {
+    "BTC/USD": 25.0,
+    "XAU/USD": 0.30,
+    "EUR/USD": 0.00015,
+    "GBP/USD": 0.00020,
+}
+MAX_EXTENSION_R = 0.50
+MIN_RR_TO_TP1 = 1.20
+
+
+def get_spread_pts(symbol: str) -> float:
+    env_val = os.getenv(f"SPREAD_{symbol.replace('/', '_').upper()}", "").strip()
+    if env_val:
+        try:
+            return max(0.0, float(env_val))
+        except ValueError:
+            pass
+    return DEFAULT_SPREAD_PTS.get(symbol.upper(), 0.0)
+
 
 def load_state(today_str: str) -> dict:
     default = {
@@ -116,6 +136,68 @@ def detect_fvg(candles: list[dict]) -> tuple[bool, bool]:
         if c3["high"] < c1["low"]:
             bear_fvg = True
     return bull_fvg, bear_fvg
+
+
+def evaluate_clean_entry(
+    side: str,
+    raw_entry: float,
+    raw_sl: float,
+    live_price: float,
+    atr15: float,
+    spread: float,
+    r1: float,
+    r2: float,
+    score: int,
+    htf_bias: str,
+    has_fvg: bool,
+) -> dict:
+    min_risk = max(atr15 * 0.8, spread * 2.0, 1e-9)
+    if side == "BUY":
+        pre_entry = raw_entry - spread
+        eff_entry = max(live_price, raw_entry) + spread
+        sl = min(raw_sl, eff_entry - min_risk)
+        risk_dist = max(eff_entry - sl, min_risk)
+        sl = eff_entry - risk_dist
+        tp1 = eff_entry + risk_dist * r1
+        tp2 = eff_entry + risk_dist * r2
+        extension = max(0.0, live_price - raw_entry)
+        rr_tp1 = (tp1 - eff_entry) / risk_dist
+    else:
+        pre_entry = raw_entry + spread
+        eff_entry = min(live_price, raw_entry) - spread
+        sl = max(raw_sl, eff_entry + min_risk)
+        risk_dist = max(sl - eff_entry, min_risk)
+        sl = eff_entry + risk_dist
+        tp1 = eff_entry - risk_dist * r1
+        tp2 = eff_entry - risk_dist * r2
+        extension = max(0.0, raw_entry - live_price)
+        rr_tp1 = (eff_entry - tp1) / risk_dist
+
+    max_ext = MAX_EXTENSION_R * risk_dist
+    reason = "READY"
+    actionable = True
+
+    if extension > max_ext:
+        actionable = False
+        reason = "Extended past entry — wait for pullback"
+    elif score < 5 and htf_bias == "RANGING" and not has_fvg:
+        actionable = False
+        reason = "4/5 RANGING without FVG — watch only"
+    elif rr_tp1 < MIN_RR_TO_TP1:
+        actionable = False
+        reason = f"R:R {rr_tp1:.2f} below {MIN_RR_TO_TP1:.2f} after spread"
+
+    return {
+        "actionable": actionable,
+        "reason": reason,
+        "pre_entry": pre_entry,
+        "eff_entry": eff_entry,
+        "sl": sl,
+        "tp1": tp1,
+        "tp2": tp2,
+        "risk_dist": risk_dist,
+        "spread": spread,
+    }
 
 
 def send_ntfy(title: str, body: str, priority: str = "high", tags: str = "chart_with_upwards_trend") -> None:
@@ -233,6 +315,7 @@ def analyze_symbol(symbol: str, now_utc: datetime, is_weekend: bool, state: dict
     prev = c15[-3]
     live_price = c15[-1]["close"]
     atr15 = calc_atr(c15[:-1], 14)
+    spread = get_spread_pts(symbol)
 
     closes60 = [c["close"] for c in c60[:-1]]
     ema20_60 = ema(closes60[-40:], 20)
@@ -319,96 +402,164 @@ def analyze_symbol(symbol: str, now_utc: datetime, is_weekend: bool, state: dict
     r1, r2 = (1.5, 2.2) if (is_weekend or htf_bias == "RANGING") else (2.0, 3.0)
 
     if bull_score >= 4 and struct_tag != "NONE" and closed["close"] > closed["open"]:
-        key = f"{symbol}_BUY"
-        if now_ts - state["last_alerts"].get(key, 0) >= COOLDOWN_SECONDS:
-            entry = closed["close"]
-            sl = min(closed["low"], prev["low"]) - atr15 * 0.6
-            risk_dist = max(entry - sl, atr15 * 0.8)
-            sl = entry - risk_dist
-            tp1 = entry + risk_dist * r1
-            tp2 = entry + risk_dist * r2
+        raw_entry = closed["close"]
+        raw_sl = min(closed["low"], prev["low"]) - atr15 * 0.6
+        ev = evaluate_clean_entry(
+            side="BUY",
+            raw_entry=raw_entry,
+            raw_sl=raw_sl,
+            live_price=live_price,
+            atr15=atr15,
+            spread=spread,
+            r1=r1,
+            r2=r2,
+            score=bull_score,
+            htf_bias=htf_bias,
+            has_fvg=bull_fvg,
+        )
 
-            state["daily_trades"] += 1
-            state["last_alerts"][key] = now_ts
-            state["active_trades"].append({
-                "symbol": symbol,
-                "side": "BUY",
-                "entry": entry,
-                "sl": sl,
-                "tp1": tp1,
-                "tp2": tp2,
-                "r1": r1,
-                "r2": r2,
-            })
+        if ev["actionable"]:
+            key = f"{symbol}_BUY"
+            if now_ts - state["last_alerts"].get(key, 0) >= COOLDOWN_SECONDS:
+                entry = ev["eff_entry"]
+                sl = ev["sl"]
+                tp1 = ev["tp1"]
+                tp2 = ev["tp2"]
+                risk_dist = ev["risk_dist"]
 
-            title = f"🟢 BUY {symbol} @ {fmt_price(symbol, entry)} ({bull_score}/5)"
-            body = (
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"📌 {symbol}  |  {session}\n"
-                f"🕒 15M Close : {closed['datetime']} (Live: {fmt_price(symbol, live_price)})\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"🎯 Entry : {fmt_price(symbol, entry)}\n"
-                f"🛑 SL    : {fmt_price(symbol, sl)}  (1R = {fmt_price(symbol, risk_dist)})\n"
-                f"✅ TP1   : {fmt_price(symbol, tp1)}  (1:{r1})\n"
-                f"🚀 TP2   : {fmt_price(symbol, tp2)}  (1:{r2})\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"🧠 Confluence ({bull_score}/5):\n"
-                f"• HTF Bias : {htf_bias}\n"
-                f"• Sweep    : {sweep_tag}\n"
-                f"• Structure: {struct_tag}\n"
-                f"• FVG      : {'YES' if bull_fvg else 'NO'}\n"
-                f"• Support  : {fmt_price(symbol, sup_low)} - {fmt_price(symbol, sup_high)}\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"🛡️ Risk: {BASE_RISK_PCT}% (${risk_usd}) | Cap: {DAILY_DD_LIMIT_PCT}% | Trades: {state['daily_trades']}/{MAX_DAILY_TRADES} | Streak: {streak_str}"
-            )
-            send_ntfy(title, body, priority="urgent", tags="green_circle,rocket")
-            alerts_sent += 1
+                state["daily_trades"] += 1
+                state["last_alerts"][key] = now_ts
+                state["active_trades"].append({
+                    "symbol": symbol,
+                    "side": "BUY",
+                    "entry": entry,
+                    "sl": sl,
+                    "tp1": tp1,
+                    "tp2": tp2,
+                    "r1": r1,
+                    "r2": r2,
+                })
+
+                title = f"🟢 BUY {symbol} @ {fmt_price(symbol, entry)} ({bull_score}/5)"
+                body = (
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"📌 {symbol}  |  {session}\n"
+                    f"🕒 15M Close : {closed['datetime']} (Live: {fmt_price(symbol, live_price)})\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🎯 Entry : {fmt_price(symbol, entry)} (Pre: {fmt_price(symbol, ev['pre_entry'])}, Spd: {fmt_price(symbol, spread)})\n"
+                    f"🛑 SL    : {fmt_price(symbol, sl)}  (1R = {fmt_price(symbol, risk_dist)})\n"
+                    f"✅ TP1   : {fmt_price(symbol, tp1)}  (1:{r1})\n"
+                    f"🚀 TP2   : {fmt_price(symbol, tp2)}  (1:{r2})\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🧠 Confluence ({bull_score}/5):\n"
+                    f"• HTF Bias : {htf_bias}\n"
+                    f"• Sweep    : {sweep_tag}\n"
+                    f"• Structure: {struct_tag}\n"
+                    f"• FVG      : {'YES' if bull_fvg else 'NO'}\n"
+                    f"• Support  : {fmt_price(symbol, sup_low)} - {fmt_price(symbol, sup_high)}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🛡️ Risk: {BASE_RISK_PCT}% (${risk_usd}) | Cap: {DAILY_DD_LIMIT_PCT}% | Trades: {state['daily_trades']}/{MAX_DAILY_TRADES} | Streak: {streak_str}"
+                )
+                send_ntfy(title, body, priority="urgent", tags="green_circle,rocket")
+                alerts_sent += 1
+        else:
+            key = f"{symbol}_WATCH_BUY"
+            if now_ts - state["last_alerts"].get(key, 0) >= COOLDOWN_SECONDS:
+                state["last_alerts"][key] = now_ts
+                title = f"👀 WATCH BUY {symbol} ({bull_score}/5) | Pre: {fmt_price(symbol, ev['pre_entry'])}"
+                body = (
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"📌 {symbol}  |  {session}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"• Live Price : {fmt_price(symbol, live_price)}\n"
+                    f"• Pre-Entry  : {fmt_price(symbol, ev['pre_entry'])} | Eff: {fmt_price(symbol, ev['eff_entry'])}\n"
+                    f"• Guard Note : {ev['reason']}\n"
+                    f"• HTF Bias   : {htf_bias} | FVG: {'YES' if bull_fvg else 'NO'}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🛡️ Risk: {BASE_RISK_PCT}% (${risk_usd}) | Cap: {DAILY_DD_LIMIT_PCT}% | Trades: {state['daily_trades']}/{MAX_DAILY_TRADES}"
+                )
+                send_ntfy(title, body, priority="default", tags="eyes,hourglass_flowing_sand")
+                alerts_sent += 1
 
     elif bear_score >= 4 and bear_struct_tag != "NONE" and closed["close"] < closed["open"]:
-        key = f"{symbol}_SELL"
-        if now_ts - state["last_alerts"].get(key, 0) >= COOLDOWN_SECONDS:
-            entry = closed["close"]
-            sl = max(closed["high"], prev["high"]) + atr15 * 0.6
-            risk_dist = max(sl - entry, atr15 * 0.8)
-            sl = entry + risk_dist
-            tp1 = entry - risk_dist * r1
-            tp2 = entry - risk_dist * r2
+        raw_entry = closed["close"]
+        raw_sl = max(closed["high"], prev["high"]) + atr15 * 0.6
+        ev = evaluate_clean_entry(
+            side="SELL",
+            raw_entry=raw_entry,
+            raw_sl=raw_sl,
+            live_price=live_price,
+            atr15=atr15,
+            spread=spread,
+            r1=r1,
+            r2=r2,
+            score=bear_score,
+            htf_bias=htf_bias,
+            has_fvg=bear_fvg,
+        )
 
-            state["daily_trades"] += 1
-            state["last_alerts"][key] = now_ts
-            state["active_trades"].append({
-                "symbol": symbol,
-                "side": "SELL",
-                "entry": entry,
-                "sl": sl,
-                "tp1": tp1,
-                "tp2": tp2,
-                "r1": r1,
-                "r2": r2,
-            })
+        if ev["actionable"]:
+            key = f"{symbol}_SELL"
+            if now_ts - state["last_alerts"].get(key, 0) >= COOLDOWN_SECONDS:
+                entry = ev["eff_entry"]
+                sl = ev["sl"]
+                tp1 = ev["tp1"]
+                tp2 = ev["tp2"]
+                risk_dist = ev["risk_dist"]
 
-            title = f"🔴 SELL {symbol} @ {fmt_price(symbol, entry)} ({bear_score}/5)"
-            body = (
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"📌 {symbol}  |  {session}\n"
-                f"🕒 15M Close : {closed['datetime']} (Live: {fmt_price(symbol, live_price)})\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"🎯 Entry : {fmt_price(symbol, entry)}\n"
-                f"🛑 SL    : {fmt_price(symbol, sl)}  (1R = {fmt_price(symbol, risk_dist)})\n"
-                f"✅ TP1   : {fmt_price(symbol, tp1)}  (1:{r1})\n"
-                f"🚀 TP2   : {fmt_price(symbol, tp2)}  (1:{r2})\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"🧠 Confluence ({bear_score}/5):\n"
-                f"• HTF Bias : {htf_bias}\n"
-                f"• Sweep    : {bear_sweep_tag}\n"
-                f"• Structure: {bear_struct_tag}\n"
-                f"• FVG      : {'YES' if bear_fvg else 'NO'}\n"
-                f"• Resist.  : {fmt_price(symbol, res_low)} - {fmt_price(symbol, res_high)}\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"🛡️ Risk: {BASE_RISK_PCT}% (${risk_usd}) | Cap: {DAILY_DD_LIMIT_PCT}% | Trades: {state['daily_trades']}/{MAX_DAILY_TRADES} | Streak: {streak_str}"
-            )
-            send_ntfy(title, body, priority="urgent", tags="red_circle,chart_with_downwards_trend")
-            alerts_sent += 1
+                state["daily_trades"] += 1
+                state["last_alerts"][key] = now_ts
+                state["active_trades"].append({
+                    "symbol": symbol,
+                    "side": "SELL",
+                    "entry": entry,
+                    "sl": sl,
+                    "tp1": tp1,
+                    "tp2": tp2,
+                    "r1": r1,
+                    "r2": r2,
+                })
+
+                title = f"🔴 SELL {symbol} @ {fmt_price(symbol, entry)} ({bear_score}/5)"
+                body = (
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"📌 {symbol}  |  {session}\n"
+                    f"🕒 15M Close : {closed['datetime']} (Live: {fmt_price(symbol, live_price)})\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🎯 Entry : {fmt_price(symbol, entry)} (Pre: {fmt_price(symbol, ev['pre_entry'])}, Spd: {fmt_price(symbol, spread)})\n"
+                    f"🛑 SL    : {fmt_price(symbol, sl)}  (1R = {fmt_price(symbol, risk_dist)})\n"
+                    f"✅ TP1   : {fmt_price(symbol, tp1)}  (1:{r1})\n"
+                    f"🚀 TP2   : {fmt_price(symbol, tp2)}  (1:{r2})\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🧠 Confluence ({bear_score}/5):\n"
+                    f"• HTF Bias : {htf_bias}\n"
+                    f"• Sweep    : {bear_sweep_tag}\n"
+                    f"• Structure: {bear_struct_tag}\n"
+                    f"• FVG      : {'YES' if bear_fvg else 'NO'}\n"
+                    f"• Resist.  : {fmt_price(symbol, res_low)} - {fmt_price(symbol, res_high)}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🛡️ Risk: {BASE_RISK_PCT}% (${risk_usd}) | Cap: {DAILY_DD_LIMIT_PCT}% | Trades: {state['daily_trades']}/{MAX_DAILY_TRADES} | Streak: {streak_str}"
+                )
+                send_ntfy(title, body, priority="urgent", tags="red_circle,chart_with_downwards_trend")
+                alerts_sent += 1
+        else:
+            key = f"{symbol}_WATCH_SELL"
+            if now_ts - state["last_alerts"].get(key, 0) >= COOLDOWN_SECONDS:
+                state["last_alerts"][key] = now_ts
+                title = f"👀 WATCH SELL {symbol} ({bear_score}/5) | Pre: {fmt_price(symbol, ev['pre_entry'])}"
+                body = (
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"📌 {symbol}  |  {session}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"• Live Price : {fmt_price(symbol, live_price)}\n"
+                    f"• Pre-Entry  : {fmt_price(symbol, ev['pre_entry'])} | Eff: {fmt_price(symbol, ev['eff_entry'])}\n"
+                    f"• Guard Note : {ev['reason']}\n"
+                    f"• HTF Bias   : {htf_bias} | FVG: {'YES' if bear_fvg else 'NO'}\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🛡️ Risk: {BASE_RISK_PCT}% (${risk_usd}) | Cap: {DAILY_DD_LIMIT_PCT}% | Trades: {state['daily_trades']}/{MAX_DAILY_TRADES}"
+                )
+                send_ntfy(title, body, priority="default", tags="eyes,hourglass_flowing_sand")
+                alerts_sent += 1
 
     else:
         near_sup = abs(live_price - sup_high) <= atr15 * 0.6 or (sup_low <= live_price <= sup_high)
