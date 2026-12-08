@@ -8,7 +8,9 @@
     "L",
     "L"
   ],
-  "last_alerts": {},
+  "last_alerts": {
+    "XAU/USD_ZONE_RESISTANCE": 1796692814
+  },
   "active_trades": [
     {
       "symbol": "BTC/USD",
