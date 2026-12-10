@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "daily_trades": 0,
+  "daily_trades": 1,
   "daily_dd_pct": 0.0,
   "streak": [
     "L",
@@ -12,7 +12,9 @@
   "last_alerts": {
     "EUR/USD_ZONE_RESISTANCE": 1796860816,
     "GBP/USD_ZONE_RESISTANCE": 1796860816,
-    "XAU/USD_ZONE_RESISTANCE": 1796860816
+    "XAU/USD_ZONE_RESISTANCE": 1796860816,
+    "EUR/USD_SELL": 1796890215,
+    "XAU/USD_WATCH_SELL": 1796890215
   },
   "active_trades": [
     {
@@ -32,6 +34,16 @@
       "sl": 46635.22957142857,
       "tp1": 44614.95564285715,
       "tp2": 44049.27894285715,
+      "r1": 1.5,
+      "r2": 2.2
+    },
+    {
+      "symbol": "EUR/USD",
+      "side": "SELL",
+      "entry": 1.08599,
+      "sl": 1.0879455714285715,
+      "tp1": 1.0830566428571426,
+      "tp2": 1.0816877428571428,
       "r1": 1.5,
       "r2": 2.2
     }
