@@ -1,6 +1,6 @@
 {
   "date": "2026-12-11",
-  "daily_trades": 1,
+  "daily_trades": 2,
   "daily_dd_pct": 1.0,
   "streak": [
     "L",
@@ -12,7 +12,8 @@
   "last_alerts": {
     "EUR/USD_ZONE_SUPPORT": 1796947215,
     "GBP/USD_ZONE_SUPPORT": 1796962817,
-    "XAU/USD_ZONE_SUPPORT": 1796970021
+    "XAU/USD_ZONE_SUPPORT": 1796970021,
+    "XAU/USD_BUY": 1796973614
   },
   "active_trades": [
     {
@@ -44,6 +45,16 @@
       "tp2": 1.2852884285714286,
       "r1": 1.5,
       "r2": 2.2
+    },
+    {
+      "symbol": "XAU/USD",
+      "side": "BUY",
+      "entry": 3674.07254,
+      "sl": 3656.230799428571,
+      "tp1": 3709.756021142858,
+      "tp2": 3727.597761714287,
+      "r1": 2.0,
+      "r2": 3.0
     }
   ]
 }
