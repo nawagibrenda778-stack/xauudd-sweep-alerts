@@ -9,7 +9,9 @@
     "L",
     "L"
   ],
-  "last_alerts": {},
+  "last_alerts": {
+    "BTC/USD_ZONE_RESISTANCE": 1797034225
+  },
   "active_trades": [
     {
       "symbol": "BTC/USD",
