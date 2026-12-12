@@ -3,27 +3,17 @@
   "daily_trades": 0,
   "daily_dd_pct": 1.0,
   "streak": [
-    "L",
     "W",
     "L",
     "L",
-    "L"
+    "L",
+    "W"
   ],
   "last_alerts": {
     "BTC/USD_ZONE_RESISTANCE": 1797034225,
     "BTC/USD_WATCH_BUY": 1797034825
   },
   "active_trades": [
-    {
-      "symbol": "BTC/USD",
-      "side": "BUY",
-      "entry": 45784.21,
-      "sl": 44629.79342857143,
-      "tp1": 47515.83485714285,
-      "tp2": 48323.92645714285,
-      "r1": 1.5,
-      "r2": 2.2
-    },
     {
       "symbol": "GBP/USD",
       "side": "SELL",
