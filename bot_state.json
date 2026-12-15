@@ -9,7 +9,10 @@
     "L",
     "W"
   ],
-  "last_alerts": {},
+  "last_alerts": {
+    "EUR/USD_ZONE_SUPPORT": 1797293412,
+    "GBP/USD_ZONE_SUPPORT": 1797293412
+  },
   "active_trades": [
     {
       "symbol": "BTC/USD",
