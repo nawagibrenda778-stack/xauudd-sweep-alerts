@@ -1,32 +1,16 @@
 {
-  "date": "2026-12-14",
-  "daily_trades": 1,
-  "daily_dd_pct": 3.0,
+  "date": "2026-12-15",
+  "daily_trades": 0,
+  "daily_dd_pct": 0.0,
   "streak": [
-    "L",
     "L",
     "W",
     "L",
-    "L"
+    "L",
+    "W"
   ],
-  "last_alerts": {
-    "EUR/USD_ZONE_SUPPORT": 1797206416,
-    "GBP/USD_ZONE_SUPPORT": 1797206416,
-    "XAU/USD_ZONE_RESISTANCE": 1797206416,
-    "EUR/USD_ZONE_RESISTANCE": 1797208816,
-    "XAU/USD_ZONE_SUPPORT": 1797209414
-  },
+  "last_alerts": {},
   "active_trades": [
-    {
-      "symbol": "GBP/USD",
-      "side": "SELL",
-      "entry": 1.2957400000000001,
-      "sl": 1.3004907142857145,
-      "tp1": 1.2886139285714284,
-      "tp2": 1.2852884285714286,
-      "r1": 1.5,
-      "r2": 2.2
-    },
     {
       "symbol": "BTC/USD",
       "side": "SELL",
