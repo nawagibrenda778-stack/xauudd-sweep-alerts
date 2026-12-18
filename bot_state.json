@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "daily_trades": 0,
+  "daily_trades": 2,
   "daily_dd_pct": 1.0,
   "streak": [
     "L",
@@ -13,7 +13,9 @@
     "EUR/USD_ZONE_RESISTANCE": 1797566420,
     "GBP/USD_ZONE_RESISTANCE": 1797566420,
     "XAU/USD_ZONE_RESISTANCE": 1797558617,
-    "XAU/USD_ZONE_SUPPORT": 1797567011
+    "XAU/USD_ZONE_SUPPORT": 1797567011,
+    "EUR/USD_BUY": 1797574824,
+    "GBP/USD_BUY": 1797574824
   },
   "active_trades": [
     {
@@ -23,6 +25,26 @@
       "sl": 48309.58071428571,
       "tp1": 46782.42892857144,
       "tp2": 46354.82642857145,
+      "r1": 1.5,
+      "r2": 2.2
+    },
+    {
+      "symbol": "EUR/USD",
+      "side": "BUY",
+      "entry": 1.07444,
+      "sl": 1.0732455714285714,
+      "tp1": 1.0768288571428575,
+      "tp2": 1.0780232857142862,
+      "r1": 2.0,
+      "r2": 3.0
+    },
+    {
+      "symbol": "GBP/USD",
+      "side": "BUY",
+      "entry": 1.2814699999999999,
+      "sl": 1.279756857142857,
+      "tp1": 1.284039714285714,
+      "tp2": 1.2852389142857141,
       "r1": 1.5,
       "r2": 2.2
     }
