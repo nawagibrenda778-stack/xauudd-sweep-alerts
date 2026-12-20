@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-19",
-  "daily_trades": 1,
+  "date": "2026-12-20",
+  "daily_trades": 0,
   "daily_dd_pct": 0.0,
   "streak": [
     "W",
@@ -9,10 +9,7 @@
     "L",
     "W"
   ],
-  "last_alerts": {
-    "BTC/USD_ZONE_RESISTANCE": 1797714616,
-    "BTC/USD_BUY": 1797644415
-  },
+  "last_alerts": {},
   "active_trades": [
     {
       "symbol": "EUR/USD",
