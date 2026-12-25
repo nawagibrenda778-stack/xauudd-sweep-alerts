@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-24",
-  "daily_trades": 2,
-  "daily_dd_pct": 3.0,
+  "date": "2026-12-25",
+  "daily_trades": 0,
+  "daily_dd_pct": 0.0,
   "streak": [
     "L",
     "L",
@@ -9,11 +9,7 @@
     "L",
     "L"
   ],
-  "last_alerts": {
-    "EUR/USD_ZONE_SUPPORT": 1798070422,
-    "XAU/USD_ZONE_RESISTANCE": 1798076731,
-    "GBP/USD_BUY": 1798079414
-  },
+  "last_alerts": {},
   "active_trades": [
     {
       "symbol": "BTC/USD",
