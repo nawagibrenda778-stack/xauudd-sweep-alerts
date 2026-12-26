@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "daily_trades": 0,
+  "daily_trades": 1,
   "daily_dd_pct": 2.0,
   "streak": [
     "L",
@@ -10,7 +10,19 @@
     "L"
   ],
   "last_alerts": {
-    "BTC/USD_WATCH_SELL": 1798254619
+    "BTC/USD_WATCH_SELL": 1798254619,
+    "BTC/USD_SELL": 1798255216
   },
-  "active_trades": []
+  "active_trades": [
+    {
+      "symbol": "BTC/USD",
+      "side": "SELL",
+      "entry": 49334.88,
+      "sl": 49952.67085714286,
+      "tp1": 48408.193714285706,
+      "tp2": 47975.7401142857,
+      "r1": 1.5,
+      "r2": 2.2
+    }
+  ]
 }
