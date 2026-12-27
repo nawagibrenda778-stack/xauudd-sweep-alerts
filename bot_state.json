@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-26",
-  "daily_trades": 2,
-  "daily_dd_pct": 3.0,
+  "date": "2026-12-27",
+  "daily_trades": 0,
+  "daily_dd_pct": 0.0,
   "streak": [
     "L",
     "W",
@@ -9,10 +9,7 @@
     "L",
     "L"
   ],
-  "last_alerts": {
-    "BTC/USD_WATCH_SELL": 1798254619,
-    "BTC/USD_SELL": 1798255813
-  },
+  "last_alerts": {},
   "active_trades": [
     {
       "symbol": "BTC/USD",
