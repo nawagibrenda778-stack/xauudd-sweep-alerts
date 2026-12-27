@@ -7,23 +7,12 @@
     "L",
     "L",
     "L",
-    "L"
+    "W"
   ],
   "last_alerts": {
-    "BTC/USD_BUY": 1798360819,
     "BTC/USD_ZONE_RESISTANCE": 1798372217
   },
   "active_trades": [
-    {
-      "symbol": "BTC/USD",
-      "side": "BUY",
-      "entry": 49567.15,
-      "sl": 49260.56214285715,
-      "tp1": 50027.03178571428,
-      "tp2": 50241.64328571428,
-      "r1": 1.5,
-      "r2": 2.2
-    },
     {
       "symbol": "BTC/USD",
       "side": "BUY",
