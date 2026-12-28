@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-27",
-  "daily_trades": 4,
-  "daily_dd_pct": 4.0,
+  "date": "2026-12-28",
+  "daily_trades": 1,
+  "daily_dd_pct": 0.0,
   "streak": [
     "L",
     "L",
@@ -10,7 +10,20 @@
     "L"
   ],
   "last_alerts": {
-    "BTC/USD_ZONE_RESISTANCE": 1798372217
+    "EUR/USD_ZONE_SUPPORT": 1798416018,
+    "GBP/USD_ZONE_SUPPORT": 1798416018,
+    "XAU/USD_SELL": 1798416018
   },
-  "active_trades": []
+  "active_trades": [
+    {
+      "symbol": "XAU/USD",
+      "side": "SELL",
+      "entry": 3624.44613,
+      "sl": 3634.652825571429,
+      "tp1": 3609.1360866428563,
+      "tp2": 3601.991399742856,
+      "r1": 1.5,
+      "r2": 2.2
+    }
+  ]
 }
