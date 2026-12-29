@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "daily_trades": 1,
-  "daily_dd_pct": 0.0,
+  "daily_dd_pct": 1.0,
   "streak": [
     "L",
     "L",
@@ -10,21 +10,9 @@
     "L"
   ],
   "last_alerts": {
-    "GBP/USD_BUY": 1798505418,
     "GBP/USD_ZONE_RESISTANCE": 1798507217,
     "XAU/USD_ZONE_RESISTANCE": 1798507818,
     "EUR/USD_ZONE_SUPPORT": 1798513220
   },
-  "active_trades": [
-    {
-      "symbol": "GBP/USD",
-      "side": "BUY",
-      "entry": 1.2782499999999999,
-      "sl": 1.2774277142857142,
-      "tp1": 1.2794834285714285,
-      "tp2": 1.2800590285714284,
-      "r1": 1.5,
-      "r2": 2.2
-    }
-  ]
+  "active_trades": []
 }
