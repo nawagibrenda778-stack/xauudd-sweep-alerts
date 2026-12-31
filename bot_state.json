@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
-  "daily_trades": 1,
-  "daily_dd_pct": 0.0,
+  "daily_trades": 2,
+  "daily_dd_pct": 1.0,
   "streak": [
     "L",
     "L",
@@ -14,7 +14,7 @@
     "GBP/USD_ZONE_SUPPORT": 1798683017,
     "XAU/USD_ZONE_SUPPORT": 1798675218,
     "XAU/USD_ZONE_RESISTANCE": 1798686016,
-    "XAU/USD_BUY": 1798686192
+    "XAU/USD_BUY": 1798686618
   },
   "active_trades": [
     {
