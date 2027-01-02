@@ -1,6 +1,6 @@
 {
   "date": "2027-01-02",
-  "daily_trades": 0,
+  "daily_trades": 1,
   "daily_dd_pct": 0.0,
   "streak": [
     "L",
@@ -10,7 +10,8 @@
     "W"
   ],
   "last_alerts": {
-    "BTC/USD_ZONE_SUPPORT": 1798848019
+    "BTC/USD_ZONE_SUPPORT": 1798848019,
+    "BTC/USD_SELL": 1798849215
   },
   "active_trades": [
     {
@@ -52,6 +53,16 @@
       "tp2": 3585.5393372857147,
       "r1": 2.0,
       "r2": 3.0
+    },
+    {
+      "symbol": "BTC/USD",
+      "side": "SELL",
+      "entry": 46887.8,
+      "sl": 47689.064000000006,
+      "tp1": 45685.903999999995,
+      "tp2": 45125.019199999995,
+      "r1": 1.5,
+      "r2": 2.2
     }
   ]
 }
