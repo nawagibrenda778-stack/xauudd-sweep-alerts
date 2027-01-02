@@ -1,6 +1,6 @@
 {
-  "date": "2027-01-01",
-  "daily_trades": 1,
+  "date": "2027-01-02",
+  "daily_trades": 0,
   "daily_dd_pct": 0.0,
   "streak": [
     "L",
@@ -10,10 +10,7 @@
     "W"
   ],
   "last_alerts": {
-    "GBP/USD_ZONE_SUPPORT": 1798821015,
-    "EUR/USD_ZONE_SUPPORT": 1798819813,
-    "XAU/USD_BUY": 1798793412,
-    "GBP/USD_ZONE_RESISTANCE": 1798819813
+    "BTC/USD_ZONE_SUPPORT": 1798848019
   },
   "active_trades": [
     {
